@@ -206,6 +206,7 @@ class LaserKeytar:
         self.instruments = instruments
         self.state = KeytarState()
         self.active_notes: Dict[int, List[int]] = {}  # base_note -> sounding MIDI notes
+        self.listeners = []  # functions called with every raw command line (recorder, practice)
 
         self._send_program_change()  # announce the default instrument
 
@@ -218,6 +219,9 @@ class LaserKeytar:
         parts = line.split()
         if not parts:
             return
+
+        for listener in self.listeners:
+            listener(line)
 
         cmd = parts[0]
 
